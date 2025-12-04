@@ -1,10 +1,39 @@
 const Transaction = require('../models/Transaction');
 const Product = require('../models/Product');
+const { getDBStatus, inMemoryProducts } = require('../config/db');
+
+// In-memory transactions storage
+let inMemoryTransactions = [];
 
 exports.getTransactions = async (req, res) => {
   try {
-    const { productId, type, page = 1, limit = 10 } = req.query;
+    const { productId, type, page = 1, limit = 100 } = req.query;
 
+    // Check if using in-memory storage
+    if (!getDBStatus()) {
+      let transactions = [...inMemoryTransactions];
+      
+      if (productId) {
+        transactions = transactions.filter(t => t.productId === productId || (t.productId?._id === productId));
+      }
+      if (type) {
+        transactions = transactions.filter(t => t.type === type);
+      }
+
+      const skip = (page - 1) * limit;
+      const paginatedTransactions = transactions.slice(skip, skip + parseInt(limit));
+
+      return res.status(200).json({
+        success: true,
+        count: paginatedTransactions.length,
+        total: transactions.length,
+        page: parseInt(page),
+        pages: Math.ceil(transactions.length / limit),
+        data: paginatedTransactions
+      });
+    }
+
+    // Original database code
     const query = {};
     if (productId) query.productId = productId;
     if (type) query.type = type;

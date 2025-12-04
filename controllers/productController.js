@@ -1,20 +1,51 @@
 const Product = require('../models/Product');
+const { getDBStatus, inMemoryProducts } = require('../config/db');
 
 // @desc    Get all products
 // @route   GET /api/products
 // @access  Private
 exports.getProducts = async (req, res) => {
   try {
-    const { category, search, page = 1, limit = 10 } = req.query;
+    const { category, search, page = 1, limit = 100 } = req.query;
 
-    // Build query
+    // Check if using in-memory storage
+    if (!getDBStatus()) {
+      // Return in-memory products
+      let products = Array.from(inMemoryProducts.values());
+      
+      // Apply filters
+      if (category) {
+        products = products.filter(p => p.category === category);
+      }
+      if (search) {
+        const searchLower = search.toLowerCase();
+        products = products.filter(p => 
+          p.name.toLowerCase().includes(searchLower) || 
+          p.description.toLowerCase().includes(searchLower)
+        );
+      }
+
+      // Apply pagination
+      const skip = (page - 1) * limit;
+      const paginatedProducts = products.slice(skip, skip + parseInt(limit));
+
+      return res.status(200).json({
+        success: true,
+        count: paginatedProducts.length,
+        total: products.length,
+        page: parseInt(page),
+        pages: Math.ceil(products.length / limit),
+        data: paginatedProducts
+      });
+    }
+
+    // Original database code
     const query = {};
     if (category) query.category = category;
     if (search) {
       query.$text = { $search: search };
     }
 
-    // Pagination
     const skip = (page - 1) * limit;
 
     const products = await Product.find(query)
@@ -94,6 +125,12 @@ exports.createProduct = async (req, res) => {
 // @access  Private
 exports.updateProduct = async (req, res) => {
   try {
+    // Protect image field - cannot be removed if already exists
+    const existingProduct = await Product.findById(req.params.id);
+    if (existingProduct && existingProduct.imageUrl && !req.body.imageUrl) {
+      req.body.imageUrl = existingProduct.imageUrl;
+    }
+
     const product = await Product.findByIdAndUpdate(
       req.params.id,
       req.body,

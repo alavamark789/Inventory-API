@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { getDBStatus, inMemoryUsers } = require('../config/db');
 
 const protect = async (req, res, next) => {
   try {
@@ -21,22 +22,41 @@ const protect = async (req, res, next) => {
       // Verify token
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-      // Get user from token (excluding password)
-      req.user = await User.findById(decoded.userId).select('-password');
+      // Try to get user from database first
+      let user = null;
+      
+      if (getDBStatus()) {
+        // Database is connected, use Mongoose
+        user = await User.findById(decoded.userId).select('-password');
+      } else {
+        // Database not connected, use in-memory storage
+        user = inMemoryUsers.get(decoded.userId);
+      }
 
-      if (!req.user) {
+      if (!user) {
         return res.status(401).json({
           success: false,
           message: 'User not found'
         });
       }
 
-      if (!req.user.isActive) {
+      // Check if user is active (only for DB users)
+      if (user.isActive !== undefined && !user.isActive) {
         return res.status(401).json({
           success: false,
           message: 'User account is deactivated'
         });
       }
+
+      // Set user on request
+      req.user = {
+        _id: user._id,
+        username: user.username,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role || 'user'
+      };
 
       next(); // Continue to next middleware/route
     } catch (error) {

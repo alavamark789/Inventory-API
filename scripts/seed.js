@@ -13,7 +13,20 @@ async function connect() {
   if (!uri) {
     throw new Error('MONGODB_URI (or MONGO_URI) not set in environment');
   }
-  await mongoose.connect(uri);
+  await mongoose.connect(uri, {
+    useNewUrlParser: false,
+    useUnifiedTopology: false,
+    retryWrites: true,
+    w: 'majority',
+    ssl: true,
+    tlsInsecure: true,
+    serverSelectionTimeoutMS: 30000,
+    socketTimeoutMS: 60000,
+    connectTimeoutMS: 30000,
+    family: 4,
+    maxPoolSize: 10,
+    minPoolSize: 2
+  });
 }
 
 async function seed() {
@@ -32,31 +45,118 @@ async function seed() {
     const categories = await Category.insertMany([
       { name: 'Electronics', description: 'Electronic items' },
       { name: 'Office Supplies', description: 'Office related' },
+      { name: 'Furniture', description: 'Office furniture' },
+      { name: 'Accessories', description: 'Computer accessories' },
     ]);
 
     // Insert suppliers
     const suppliers = await Supplier.insertMany([
-      { name: 'Acme Corp', email: 'acme@example.com', phone: '555-0100', address: { city: 'New York', country: 'USA' } },
-      { name: 'Supply Co', email: 'supply@example.com', phone: '555-0200', address: { city: 'Los Angeles', country: 'USA' } },
+      { name: 'TechSupply Co.', email: 'contact@techsupply.com', phone: '+1-800-TECH-001', address: { city: 'San Jose', country: 'USA' } },
+      { name: 'Global Electronics Distributor', email: 'sales@globalelec.com', phone: '+1-800-ELEC-001', address: { city: 'Los Angeles', country: 'USA' } },
+      { name: 'Premium Peripherals Inc.', email: 'orders@premiumperipherals.com', phone: '+1-800-PERI-001', address: { city: 'Austin', country: 'USA' } },
     ]);
 
-    // Insert products (referencing first category and supplier)
+    // Insert 10 products with images (laptop images)
     const products = await Product.insertMany([
       {
-        name: 'USB Cable',
-        sku: 'USB-001',
-        price: 5.99,
-        quantity: 100,
+        name: 'Laptop Pro',
+        sku: 'LAPTOP-PRO-001',
+        price: 1299.99,
+        quantity: 15,
         category: categories[0]._id,
         supplier: suppliers[0]._id,
+        imageUrl: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=400&fit=crop',
+        description: 'High-performance laptop for professionals'
       },
       {
-        name: 'Ballpoint Pen',
-        sku: 'PEN-001',
-        price: 0.99,
-        quantity: 500,
-        category: categories[1]._id,
+        name: 'Wireless Mouse',
+        sku: 'MOUSE-WIRELESS-002',
+        price: 29.99,
+        quantity: 50,
+        category: categories[3]._id,
         supplier: suppliers[1]._id,
+        imageUrl: 'https://images.unsplash.com/photo-1527814050087-3793815479db?w=400&h=400&fit=crop',
+        description: 'Ergonomic wireless mouse with long battery life'
+      },
+      {
+        name: 'Mechanical Keyboard',
+        sku: 'KEYBOARD-MECH-003',
+        price: 79.99,
+        quantity: 30,
+        category: categories[3]._id,
+        supplier: suppliers[1]._id,
+        imageUrl: 'https://images.unsplash.com/photo-1587829191301-80651ee06f2d?w=400&h=400&fit=crop',
+        description: 'RGB mechanical keyboard for gaming'
+      },
+      {
+        name: '27-inch 4K Monitor',
+        sku: 'MONITOR-4K-004',
+        price: 349.99,
+        quantity: 22,
+        category: categories[0]._id,
+        supplier: suppliers[0]._id,
+        imageUrl: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400&h=400&fit=crop',
+        description: 'Ultra HD 4K display with HDR support'
+      },
+      {
+        name: 'Noise Cancelling Headset',
+        sku: 'AUDIO-HEADSET-005',
+        price: 99.50,
+        quantity: 45,
+        category: categories[3]._id,
+        supplier: suppliers[2]._id,
+        imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=400&fit=crop',
+        description: 'Premium noise-cancelling headset with microphone'
+      },
+      {
+        name: '2TB Portable SSD',
+        sku: 'STORAGE-SSD-006',
+        price: 179.00,
+        quantity: 40,
+        category: categories[0]._id,
+        supplier: suppliers[0]._id,
+        imageUrl: 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=400&h=400&fit=crop',
+        description: 'Fast 2TB portable SSD with USB-C connection'
+      },
+      {
+        name: 'Gaming Graphics Card RTX',
+        sku: 'GPU-GAMING-007',
+        price: 599.99,
+        quantity: 10,
+        category: categories[0]._id,
+        supplier: suppliers[1]._id,
+        imageUrl: 'https://images.unsplash.com/photo-1591290621437-d65d25cb0256?w=400&h=400&fit=crop',
+        description: 'High-performance graphics card for gaming'
+      },
+      {
+        name: 'Webcam 1080p',
+        sku: 'CAMERA-WEB-008',
+        price: 45.50,
+        quantity: 65,
+        category: categories[3]._id,
+        supplier: suppliers[2]._id,
+        imageUrl: 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400&h=400&fit=crop',
+        description: 'Full HD 1080p webcam with auto focus'
+      },
+      {
+        name: 'Ergonomic Office Chair',
+        sku: 'FURN-CHAIR-009',
+        price: 220.00,
+        quantity: 18,
+        category: categories[2]._id,
+        supplier: suppliers[2]._id,
+        imageUrl: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop',
+        description: 'Comfortable ergonomic office chair with lumbar support'
+      },
+      {
+        name: 'USB-C Multiport Hub',
+        sku: 'ADAPTER-USBC-010',
+        price: 35.00,
+        quantity: 75,
+        category: categories[3]._id,
+        supplier: suppliers[0]._id,
+        imageUrl: 'https://images.unsplash.com/photo-1625948515291-69613efd103f?w=400&h=400&fit=crop',
+        description: 'Multi-port USB-C hub with HDMI and USB 3.0'
       },
     ]);
 

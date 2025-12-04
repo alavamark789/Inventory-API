@@ -7,15 +7,15 @@ const {
   updateCategory,
   deleteCategory
 } = require('../controllers/categoryController');
-const { protect } = require('../middleware/auth');
+const { protect, authorize } = require('../middleware/auth');
 
 router.route('/')
   .get(protect, getCategories)
-  .post(protect, createCategory);
+  .post(protect, authorize('admin', 'user'), createCategory);
 
 router.route('/:id')
   .get(protect, getCategory)
-  .put(protect, updateCategory)
-  .delete(protect, deleteCategory);
+  .put(protect, authorize('admin', 'user'), updateCategory)
+  .delete(protect, authorize('admin'), deleteCategory);
 
 module.exports = router;
