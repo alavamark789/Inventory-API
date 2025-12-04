@@ -15,6 +15,15 @@ exports.register = async (req, res) => {
   try {
     const { username, email, password, firstName, lastName } = req.body;
 
+    // Check if DB is connected
+    const { getDBStatus } = require('../config/db');
+    if (!getDBStatus()) {
+      return res.status(503).json({
+        success: false,
+        message: 'Database is not connected. Please check your MongoDB Atlas credentials and ensure your IP is whitelisted.'
+      });
+    }
+
     // Validation
     if (!username || !email || !password || !firstName || !lastName) {
       return res.status(400).json({
