@@ -15,14 +15,17 @@ const ProductList = () => {
 
   useEffect(() => {
     fetchProducts();
-  }, []);
+  }, [searchTerm]);
 
   const fetchProducts = async () => {
+    setLoading(true);
     try {
       const response = await productService.getAll({ search: searchTerm });
-      setProducts(response.data || []);
+      console.log('Products response:', response);
+      setProducts(Array.isArray(response.data) ? response.data : response.data?.data || []);
     } catch (error) {
       console.error('Error fetching products:', error);
+      setProducts([]);
     } finally {
       setLoading(false);
     }

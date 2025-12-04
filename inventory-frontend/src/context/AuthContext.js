@@ -20,18 +20,33 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const checkAuth = async () => {
       const storedUser = authService.getStoredUser();
-      if (storedUser && authService.isAuthenticated()) {
+      const token = authService.isAuthenticated();
+      
+      if (storedUser && token) {
         try {
-          // Verify token is still valid
+          // Verify token is still valid by calling /me endpoint
           const response = await authService.getCurrentUser();
-          if (response.success) {
+          if (response.success && response.data) {
             setUser(response.data);
             setIsAuthenticated(true);
           } else {
+            // Token is invalid or response failed - logout
             authService.logout();
+            setIsAuthenticated(false);
+            setUser(null);
           }
         } catch (error) {
-          authService.logout();
+          // If we have stored user data, assume they're still logged in
+          // Only clear if it's a genuine auth error
+          if (error.response?.status === 401) {
+            authService.logout();
+            setIsAuthenticated(false);
+            setUser(null);
+          } else {
+            // For other errors (network, etc), trust the stored user
+            setUser(storedUser);
+            setIsAuthenticated(true);
+          }
         }
       }
       setLoading(false);
@@ -43,58 +58,84 @@ export const AuthProvider = ({ children }) => {
   // Login function
   const login = async (credentials) => {
     try {
-      const response = await authService.login(credentials);
+      // Trim and validate inputs
+      const trimmedCreds = {
+        email: credentials.email?.trim().toLowerCase() || '',
+        password: credentials.password || ''
+      };
+
+      if (!trimmedCreds.email || !trimmedCreds.password) {
+        return {
+          success: false,
+          message: 'Email and password are required'
+        };
+      }
+
+      const response = await authService.login(trimmedCreds);
       if (response.success) {
         setUser(response.data.user);
         setIsAuthenticated(true);
         return { success: true };
       }
-      return { success: false, message: response.message };
+      return { success: false, message: response.message || 'Login failed' };
     } catch (error) {
-      return {
-        success: false,
-        message: error.response?.data?.message || 'Login failed'
-      };
+      let message = 'Login failed';
+      if (error.response?.data?.message) {
+        message = error.response.data.message;
+      } else if (error.message) {
+        message = error.message;
+      }
+      return { success: false, message };
     }
   };
 
   // Register function
   const register = async (userData) => {
     try {
-      const response = await authService.register(userData);
+      // Validate all fields
+      if (!userData.username?.trim()) {
+        return { success: false, message: 'Username is required' };
+      }
+      if (!userData.email?.trim()) {
+        return { success: false, message: 'Email is required' };
+      }
+      if (!userData.firstName?.trim()) {
+        return { success: false, message: 'First name is required' };
+      }
+      if (!userData.lastName?.trim()) {
+        return { success: false, message: 'Last name is required' };
+      }
+      if (!userData.password) {
+        return { success: false, message: 'Password is required' };
+      }
+      if (userData.password.length < 6) {
+        return { success: false, message: 'Password must be at least 6 characters' };
+      }
+
+      // Trim and normalize input
+      const cleanedData = {
+        username: userData.username.trim(),
+        email: userData.email.trim().toLowerCase(),
+        firstName: userData.firstName.trim(),
+        lastName: userData.lastName.trim(),
+        password: userData.password
+      };
+
+      const response = await authService.register(cleanedData);
       if (response.success) {
         setUser(response.data.user);
         setIsAuthenticated(true);
         return { success: true };
       }
-      // Normalize server-side message (ensure it's a string)
-      const msg = response.message || (response.error && String(response.error)) || JSON.stringify(response);
-      return { success: false, message: msg };
+      return { success: false, message: response.message || 'Registration failed' };
     } catch (error) {
-      // Try to extract useful message from various error shapes
-      const resp = error.response?.data;
-      let msg = 'Registration failed';
-      if (resp) {
-        if (resp.message) msg = resp.message;
-        else if (resp.error) msg = String(resp.error);
-        else if (resp.errors) {
-          try {
-            const list = Object.values(resp.errors).map(e => e.message || String(e));
-            msg = list.join('; ');
-          } catch (e) {
-            msg = JSON.stringify(resp.errors);
-          }
-        } else {
-          msg = JSON.stringify(resp);
-        }
+      let message = 'Registration failed';
+      if (error.response?.data?.message) {
+        message = error.response.data.message;
       } else if (error.message) {
-        msg = error.message;
+        message = error.message;
       }
-
-      return {
-        success: false,
-        message: msg
-      };
+      return { success: false, message };
     }
   };
 

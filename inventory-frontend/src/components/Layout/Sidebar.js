@@ -19,7 +19,6 @@ const Sidebar = () => {
     { path: '/categories', label: 'Categories', icon: '🏷️' },
     { path: '/suppliers', label: 'Suppliers', icon: '🚚' },
     { path: '/transactions', label: 'Transactions', icon: '📝' },
-    { path: '/reports', label: 'Reports', icon: '📈' },
     { path: '/pos', label: 'POS', icon: '🛒' },
   ];
 

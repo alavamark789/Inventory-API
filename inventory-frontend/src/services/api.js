@@ -36,11 +36,19 @@ api.interceptors.response.use(
       url: error.config?.url
     });
     
+    // Only auto-redirect on 401 if we're not on the login/register pages
+    // and if it's not the /me endpoint (auth check)
     if (error.response?.status === 401) {
-      // Token expired or invalid
-      localStorage.removeItem(STORAGE_KEYS.TOKEN);
-      localStorage.removeItem(STORAGE_KEYS.USER);
-      window.location.href = '/login';
+      const currentPath = window.location.pathname;
+      const isAuthPage = currentPath === '/login' || currentPath === '/register';
+      const isAuthCheckEndpoint = error.config?.url?.includes('/auth/me');
+      
+      if (!isAuthPage && !isAuthCheckEndpoint) {
+        // Token expired or invalid - clear storage and redirect
+        localStorage.removeItem(STORAGE_KEYS.TOKEN);
+        localStorage.removeItem(STORAGE_KEYS.USER);
+        window.location.href = '/login';
+      }
     }
     return Promise.reject(error);
   }

@@ -1,11 +1,18 @@
 .pos-wrap{font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;color:#1f2937}
-.pos-header{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;background:linear-gradient(90deg,#0f172a,#0b3a52);color:#fff;border-radius:8px}
+.pos-header{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;background:linear-gradient(90deg,#0f172a,#0b3a52);color:#fff;border-radius:8px;margin:20px}
 .pos-header .brand h1{margin:0;font-size:20px;letter-spacing:0.4px}
 .pos-header .brand small{opacity:.85}
+
+/* Tab Navigation */
+.pos-tabs{display:flex;gap:10px;padding:0 20px;margin:20px 20px 0 20px;border-bottom:2px solid #e5e7eb}
+.tab-btn{background:transparent;border:none;padding:12px 16px;font-size:16px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all 0.3s}
+.tab-btn:hover{color:#0b78ff}
+.tab-btn.active{color:#0b78ff;border-bottom-color:#0b78ff;font-weight:600}
+
 .pos-search{max-width:520px;width:50%}
 .search-input{width:100%;padding:10px 14px;border-radius:8px;border:0;box-shadow:0 6px 18px rgba(11,58,82,0.12)}
 
-.pos-grid{display:grid;grid-template-columns:1fr 380px;gap:20px;padding:20px;margin-top:12px}
+.pos-grid{display:grid;grid-template-columns:1fr 380px;gap:20px;padding:20px;margin-top:0}
 .product-column{background:linear-gradient(180deg,#fff,#fbfdff);padding:18px;border-radius:10px;box-shadow:0 6px 18px rgba(15,23,42,0.04)}
 .product-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .pill{background:#eef2ff;color:#3730a3;padding:6px 10px;border-radius:999px;font-size:12px}
@@ -39,6 +46,17 @@
 .checkout:disabled{opacity:.6;cursor:not-allowed}
 .pos-message{margin-top:10px;color:#059669}
 
+/* Reports Grid */
+.reports-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;padding:20px;margin-top:0}
+.report-card{background:#fff;padding:20px;border-radius:10px;box-shadow:0 6px 18px rgba(15,23,42,0.04);border-left:4px solid #0b78ff}
+.report-card h3{margin:0 0 15px 0;font-size:18px;color:#1f2937}
+.report-content{display:flex;flex-direction:column;gap:15px}
+.report-stat{background:#f8fafc;padding:12px;border-radius:8px}
+.report-stat .stat-label{font-size:13px;color:#6b7280;margin-bottom:6px;font-weight:500}
+.report-stat .stat-value{font-size:24px;font-weight:700;color:#0b78ff}
+.no-data{color:#9ca3af;font-style:italic;margin:0}
+.loading-spinner{text-align:center;padding:40px;color:#6b7280;font-size:16px}
+
 .receipt-modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(2,6,23,0.8);display:flex;align-items:center;justify-content:center;padding:20px;z-index:1000}
 .receipt-card{background:#fff;padding:0;border-radius:12px;width:420px;box-shadow:0 20px 60px rgba(2,6,23,0.4);overflow:hidden;border:2px solid #f0f0f0}
 .receipt-header{background:linear-gradient(135deg,#1e293b,#334155);color:#fff;padding:24px;text-align:center;border-bottom:3px dashed #cbd5e1}
@@ -69,12 +87,15 @@
 	.product-card{flex-direction:column;align-items:flex-start;gap:8px}
 	.product-actions{flex-direction:row;align-items:center;gap:4px;width:100%}
 	.btn-add{flex:1}
+	.reports-grid{grid-template-columns:1fr}
 }
 
 @media (max-width:768px){
 	.pos-header{padding:12px 16px}
 	.pos-header .brand h1{font-size:18px}
-	.pos-grid{padding:10px;gap:10px}
+	.pos-grid{padding:10px;gap:10px;margin-top:0}
+	.pos-tabs{padding:0 10px;margin:10px 10px 0 10px}
+	.tab-btn{padding:10px 12px;font-size:14px}
 	.product-column{padding:12px}
 	.products{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 	.product-card{padding:8px;gap:6px}
@@ -97,13 +118,18 @@
 	.receipt-body{padding:12px}
 	.receipt-meta{font-size:11px}
 	.receipt-line{font-size:11px;padding:6px 0}
+	.reports-grid{padding:15px;gap:15px}
+	.report-card{padding:15px}
+	.report-stat .stat-value{font-size:20px}
 }
 
 @media (max-width:480px){
-	.pos-header{flex-direction:column;gap:12px;padding:10px 12px;text-align:center}
+	.pos-header{flex-direction:column;gap:12px;padding:10px 12px;text-align:center;margin:10px}
 	.pos-header .brand h1{font-size:16px}
 	.pos-header .brand small{font-size:12px}
-	.pos-grid{padding:8px;gap:8px}
+	.pos-tabs{padding:0;margin:10px 0 0 0;gap:0}
+	.tab-btn{flex:1;padding:10px;font-size:13px;border-radius:0}
+	.pos-grid{padding:8px;gap:8px;margin-top:0}
 	.product-column{padding:8px}
 	.product-header{margin-bottom:8px}
 	.pill{font-size:10px;padding:4px 8px}
@@ -147,4 +173,10 @@
 	.receipt-actions{padding:10px;gap:8px}
 	.btn-primary{padding:8px 12px;font-size:11px}
 	.btn-outline{padding:8px 12px;font-size:11px;border-width:1px}
+	.reports-grid{grid-template-columns:1fr;padding:10px;gap:10px}
+	.report-card{padding:12px;border-left-width:3px}
+	.report-card h3{font-size:16px;margin-bottom:12px}
+	.report-stat{padding:10px}
+	.report-stat .stat-label{font-size:12px;margin-bottom:4px}
+	.report-stat .stat-value{font-size:18px}
 }

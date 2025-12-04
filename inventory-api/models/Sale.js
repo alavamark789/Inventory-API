@@ -6,14 +6,15 @@ const saleItemSchema = new mongoose.Schema({
   price: { type: Number, required: true },
   quantity: { type: Number, required: true },
   subtotal: { type: Number, required: true }
-});
+}, { _id: false });
 
 const saleSchema = new mongoose.Schema({
   items: [saleItemSchema],
   total: { type: Number, required: true },
+  totalAmount: { type: Number },
   paymentType: { type: String, enum: ['cash','card','other'], default: 'cash' },
   cashier: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-  notes: { type: String },
+  notes: { type: String, default: '' },
   date: { type: Date, default: Date.now }
 }, {
   timestamps: true
