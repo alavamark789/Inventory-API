@@ -1,0 +1,50 @@
+<svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="200" height="200" fill="#f8f9fa"/>
+  
+  <!-- Laptop screen bezel -->
+  <rect x="20" y="20" width="160" height="100" rx="4" fill="#2c3e50" stroke="#1a252f" stroke-width="2"/>
+  
+  <!-- Laptop screen display -->
+  <rect x="28" y="28" width="144" height="80" fill="#3498db"/>
+  
+  <!-- Screen content (some lines to show it's active) -->
+  <rect x="35" y="35" width="130" height="8" fill="#ecf0f1"/>
+  <rect x="35" y="48" width="130" height="4" fill="#bdc3c7"/>
+  <rect x="35" y="56" width="100" height="4" fill="#bdc3c7"/>
+  
+  <!-- Laptop base/hinge -->
+  <rect x="15" y="115" width="170" height="12" fill="#34495e" stroke="#1a252f" stroke-width="1"/>
+  
+  <!-- Laptop keyboard -->
+  <rect x="10" y="127" width="180" height="45" rx="3" fill="#2c3e50" stroke="#1a252f" stroke-width="2"/>
+  
+  <!-- Keyboard keys pattern -->
+  <g fill="#7f8c8d" opacity="0.6">
+    <rect x="20" y="135" width="6" height="6" rx="1"/>
+    <rect x="30" y="135" width="6" height="6" rx="1"/>
+    <rect x="40" y="135" width="6" height="6" rx="1"/>
+    <rect x="50" y="135" width="6" height="6" rx="1"/>
+    <rect x="60" y="135" width="6" height="6" rx="1"/>
+    <rect x="70" y="135" width="6" height="6" rx="1"/>
+    <rect x="80" y="135" width="6" height="6" rx="1"/>
+    <rect x="90" y="135" width="6" height="6" rx="1"/>
+    <rect x="100" y="135" width="6" height="6" rx="1"/>
+    <rect x="110" y="135" width="6" height="6" rx="1"/>
+    <rect x="120" y="135" width="6" height="6" rx="1"/>
+    <rect x="130" y="135" width="6" height="6" rx="1"/>
+    
+    <rect x="20" y="147" width="6" height="6" rx="1"/>
+    <rect x="30" y="147" width="6" height="6" rx="1"/>
+    <rect x="40" y="147" width="6" height="6" rx="1"/>
+    <rect x="50" y="147" width="6" height="6" rx="1"/>
+    <rect x="60" y="147" width="6" height="6" rx="1"/>
+    <rect x="70" y="147" width="6" height="6" rx="1"/>
+    <rect x="80" y="147" width="6" height="6" rx="1"/>
+    <rect x="90" y="147" width="6" height="6" rx="1"/>
+    <rect x="100" y="147" width="6" height="6" rx="1"/>
+  </g>
+  
+  <!-- Touchpad -->
+  <rect x="40" y="160" width="120" height="8" rx="2" fill="#95a5a6"/>
+</svg>

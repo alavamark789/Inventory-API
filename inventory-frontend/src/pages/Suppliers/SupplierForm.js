@@ -37,15 +37,31 @@ const SupplierForm = () => {
     try {
       const response = await supplierService.getById(id);
       const supplier = response.data;
+      // supplier.address may be an object (street, city, state, zipCode, country)
+      let street = '';
+      let city = '';
+      let country = '';
+      let postalCode = '';
+      if (supplier.address) {
+        if (typeof supplier.address === 'string') {
+          street = supplier.address;
+        } else {
+          street = supplier.address.street || '';
+          city = supplier.address.city || '';
+          country = supplier.address.country || '';
+          postalCode = supplier.address.zipCode || supplier.address.postalCode || '';
+        }
+      }
+
       setFormData({
         name: supplier.name || '',
         contactPerson: supplier.contactPerson || '',
         email: supplier.email || '',
         phone: supplier.phone || '',
-        address: supplier.address || '',
-        city: supplier.city || '',
-        country: supplier.country || '',
-        postalCode: supplier.postalCode || ''
+        address: street,
+        city,
+        country,
+        postalCode
       });
     } catch (error) {
       setError('Error loading supplier');
@@ -68,10 +84,24 @@ const SupplierForm = () => {
     setError('');
 
     try {
+      // Build payload with nested address object expected by backend
+      const payload = {
+        name: formData.name,
+        contactPerson: formData.contactPerson,
+        email: formData.email,
+        phone: formData.phone,
+        address: {
+          street: formData.address,
+          city: formData.city,
+          country: formData.country,
+          zipCode: formData.postalCode
+        }
+      };
+
       if (isEdit) {
-        await supplierService.update(id, formData);
+        await supplierService.update(id, payload);
       } else {
-        await supplierService.create(formData);
+        await supplierService.create(payload);
       }
 
       navigate('/suppliers');

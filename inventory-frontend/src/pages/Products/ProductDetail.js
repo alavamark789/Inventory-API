@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { productService } from '../../services/productService';
+import { getProductImage } from '../../utils/imageMapper';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
 import Loading from '../../components/Loading';
@@ -108,6 +109,14 @@ const ProductDetails = () => {
 
       <div className="details-content">
         <Card className="details-card">
+          <div className="product-image-section">
+            {product.imageUrl || getProductImage(product) ? (
+              <img src={product.imageUrl || getProductImage(product)} alt={product.name} className="product-detail-image" />
+            ) : (
+              <div className="image-placeholder-large">📦</div>
+            )}
+          </div>
+
           <div className="product-header-info">
             <div>
               <h2>{product.name}</h2>
@@ -121,7 +130,7 @@ const ProductDetails = () => {
           <div className="details-grid">
             <div className="detail-item">
               <label>Price</label>
-              <p className="price">${product.price?.toFixed(2)}</p>
+              <p className="price">₱{product.price?.toFixed(2)}</p>
             </div>
 
             <div className="detail-item">
@@ -139,7 +148,7 @@ const ProductDetails = () => {
             <div className="detail-item">
               <label>Total Value</label>
               <p className="total-value">
-                ${((product.price || 0) * (product.quantity || 0)).toFixed(2)}
+                ₱{((product.price || 0) * (product.quantity || 0)).toFixed(2)}
               </p>
             </div>
 

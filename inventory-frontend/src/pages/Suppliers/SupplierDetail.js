@@ -129,7 +129,19 @@ const SupplierDetails = () => {
 
           <div className="detail-item full-width">
             <label>Address</label>
-            <p>{supplier.address || 'N/A'}</p>
+            <p>
+              {supplier.address
+                ? (typeof supplier.address === 'string'
+                    ? supplier.address
+                    : [
+                        supplier.address.street,
+                        supplier.address.city,
+                        supplier.address.state,
+                        supplier.address.zipCode || supplier.address.postalCode,
+                        supplier.address.country
+                      ].filter(Boolean).join(', '))
+                : 'N/A'}
+            </p>
           </div>
 
           {supplier.createdAt && (

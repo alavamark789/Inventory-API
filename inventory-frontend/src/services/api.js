@@ -29,6 +29,13 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
+    console.error('API Error:', {
+      status: error.response?.status,
+      message: error.message,
+      data: error.response?.data,
+      url: error.config?.url
+    });
+    
     if (error.response?.status === 401) {
       // Token expired or invalid
       localStorage.removeItem(STORAGE_KEYS.TOKEN);

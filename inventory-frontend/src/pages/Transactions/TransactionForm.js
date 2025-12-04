@@ -100,7 +100,7 @@ const TransactionForm = () => {
           {selectedProduct && (
             <div className="product-info">
               <p><strong>Current Stock:</strong> {selectedProduct.quantity}</p>
-              <p><strong>Price:</strong> ${selectedProduct.price}</p>
+              <p><strong>Price:</strong> ₱{selectedProduct.price}</p>
             </div>
           )}
 

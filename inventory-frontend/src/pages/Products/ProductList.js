@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { productService } from '../../services/productService';
+import { getProductImage } from '../../utils/imageMapper';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
 import Loading from '../../components/Loading';
@@ -65,9 +66,16 @@ const ProductList = () => {
       <div className="products-grid">
         {products.map((product) => (
           <Card key={product._id} className="product-card">
+            <div className="product-image">
+              {product.imageUrl || getProductImage(product) ? (
+                <img src={product.imageUrl || getProductImage(product)} alt={product.name} />
+              ) : (
+                <div className="image-placeholder">📦</div>
+              )}
+            </div>
             <h3>{product.name}</h3>
             <p className="product-sku">SKU: {product.sku}</p>
-            <p className="product-price">${product.price}</p>
+            <p className="product-price">₱{product.price}</p>
             <p className="product-quantity">
               Stock: <span className={product.quantity < 10 ? 'low-stock' : ''}>
                 {product.quantity}

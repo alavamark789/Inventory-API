@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Header from './components/Layout/Header';
+import Sidebar from './components/Layout/Sidebar';
 import Footer from './components/Layout/Footer';
 import Loading from './components/Loading';
 
@@ -21,6 +22,8 @@ import TransactionForm from './pages/Transactions/TransactionForm';
 import ProductDetail from './pages/Products/ProductDetail';
 import TransactionDetail from './pages/Transactions/TransactionDetail';
 import CategoryDetail from './pages/Categories/CategoryDetail';
+import POS from './pages/POS';
+import Reports from './pages/Reports';
 
 
 import './App.css';
@@ -54,6 +57,7 @@ function App() {
       <Router>
         <div className="App">
           <Header />
+          <Sidebar />
           <main className="main-content">
             <Routes>
               {/* Public Routes */}
@@ -208,6 +212,22 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <TransactionDetail/>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/pos"
+                element={
+                  <ProtectedRoute>
+                    <POS />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/reports"
+                element={
+                  <ProtectedRoute>
+                    <Reports />
                   </ProtectedRoute>
                 }
               />

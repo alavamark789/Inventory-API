@@ -148,7 +148,7 @@ const CategoryDetails = () => {
 
             <div className="detail-item highlight full-width-mobile">
               <label>Total Inventory Value</label>
-              <p className="stat-value">${calculateTotalValue().toFixed(2)}</p>
+              <p className="stat-value">₱{calculateTotalValue().toFixed(2)}</p>
             </div>
 
             {category.createdAt && (
@@ -177,7 +177,7 @@ const CategoryDetails = () => {
                     <p className="product-sku">SKU: {product.sku}</p>
                   </div>
                   <div className="product-stats">
-                    <span className="price">${product.price?.toFixed(2)}</span>
+                    <span className="price">₱{product.price?.toFixed(2)}</span>
                     <span className="stock">Stock: {product.quantity}</span>
                   </div>
                   <Button

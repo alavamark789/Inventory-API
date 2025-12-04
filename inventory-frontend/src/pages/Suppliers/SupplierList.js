@@ -95,9 +95,18 @@ function SupplierList() {
               )}
               {supplier.address && (
                 <p className="supplier-address">
-                  <strong>Address:</strong> {supplier.address}
-                  {supplier.city && `, ${supplier.city}`}
-                  {supplier.country && `, ${supplier.country}`}
+                  <strong>Address:</strong>{' '}
+                  {typeof supplier.address === 'string'
+                    ? supplier.address
+                    : [
+                        supplier.address.street,
+                        supplier.address.city,
+                        supplier.address.state,
+                        supplier.address.zipCode || supplier.address.postalCode,
+                        supplier.address.country
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}
                 </p>
               )}
             </div>

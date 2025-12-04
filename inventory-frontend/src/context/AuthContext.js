@@ -67,11 +67,33 @@ export const AuthProvider = ({ children }) => {
         setIsAuthenticated(true);
         return { success: true };
       }
-      return { success: false, message: response.message };
+      // Normalize server-side message (ensure it's a string)
+      const msg = response.message || (response.error && String(response.error)) || JSON.stringify(response);
+      return { success: false, message: msg };
     } catch (error) {
+      // Try to extract useful message from various error shapes
+      const resp = error.response?.data;
+      let msg = 'Registration failed';
+      if (resp) {
+        if (resp.message) msg = resp.message;
+        else if (resp.error) msg = String(resp.error);
+        else if (resp.errors) {
+          try {
+            const list = Object.values(resp.errors).map(e => e.message || String(e));
+            msg = list.join('; ');
+          } catch (e) {
+            msg = JSON.stringify(resp.errors);
+          }
+        } else {
+          msg = JSON.stringify(resp);
+        }
+      } else if (error.message) {
+        msg = error.message;
+      }
+
       return {
         success: false,
-        message: error.response?.data?.message || 'Registration failed'
+        message: msg
       };
     }
   };

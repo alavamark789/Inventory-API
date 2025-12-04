@@ -53,7 +53,9 @@ const Register = () => {
     if (result.success) {
       navigate('/dashboard');
     } else {
-      setError(result.message || 'Registration failed');
+      // Show server-provided message (possibly detailed)
+      const msg = result.message || 'Registration failed';
+      setError(String(msg));
     }
 
     setLoading(false);
